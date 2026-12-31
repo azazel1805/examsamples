@@ -1,5 +1,5 @@
 (() => {
-  const DATA_URL = "public/data/oxford_master_5000.json";
+  const DATA_URL = "data/oxford_master_5000.json";
   const FAV_STORAGE_KEY = "levelup_dict_favs";
   const PEXELS_KEY_STORAGE = "levelup_pexels_key";
   const PEXELS_CACHE_STORAGE = "levelup_pexels_cache";
