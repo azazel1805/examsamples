@@ -100,8 +100,6 @@
     $("#statFav").textContent = favorites.size.toLocaleString("tr-TR");
   };
 
-  const normalizeText = (s) => (s || "").toLocaleLowerCase("tr-TR").trim();
-
   const makeLevelBadge = (level) => {
     const lvl = (level || "").toLowerCase();
     const allowed = ["a1", "a2", "b1", "b2", "c1"];
@@ -122,23 +120,44 @@
     return frag;
   };
 
+  const normalizeEn = (s) => (s || "").toLowerCase().trim();
+  const normalizeTr = (s) => (s || "").toLocaleLowerCase("tr-TR").trim();
+
   const applyFilters = () => {
-    const q = normalizeText(state.query);
-    filteredWords = allWords.filter((item) => {
-      if (state.level === "fav" && !favorites.has(item.word.toLowerCase())) return false;
+    const qEn = normalizeEn(state.query);
+    const qTr = normalizeTr(state.query);
+    const hasQuery = Boolean(qEn);
+
+    const matched = [];
+    for (const item of allWords) {
+      const wordEn = item.word.toLowerCase();
+      if (state.level === "fav" && !favorites.has(wordEn)) continue;
       if (state.level !== "all" && state.level !== "fav" && (item.level || "").toLowerCase() !== state.level) {
-        return false;
+        continue;
       }
-      if (state.oxford !== "all" && String(item.oxford) !== state.oxford) return false;
-      if (state.pos !== "all" && (item.pos || "").toLowerCase() !== state.pos) return false;
-      if (state.letter !== "all" && !item.word.toLowerCase().startsWith(state.letter)) return false;
-      if (q) {
-        const matchEn = item.word.toLowerCase().includes(q);
-        const matchTr = normalizeText(item.tr).includes(q);
-        if (!matchEn && !matchTr) return false;
+      if (state.oxford !== "all" && String(item.oxford) !== state.oxford) continue;
+      if (state.pos !== "all" && (item.pos || "").toLowerCase() !== state.pos) continue;
+      if (state.letter !== "all" && !wordEn.startsWith(state.letter)) continue;
+
+      let rank = 99;
+      if (hasQuery) {
+        const trLower = normalizeTr(item.tr);
+        const matchEn = wordEn.includes(qEn) || wordEn.includes(qTr);
+        const matchTr = trLower.includes(qTr) || trLower.includes(qEn);
+        if (!matchEn && !matchTr) continue;
+        if (wordEn === qEn) rank = 0;
+        else if (wordEn.startsWith(qEn)) rank = 1;
+        else if (trLower === qTr || trLower.startsWith(qTr)) rank = 2;
+        else if (matchEn) rank = 3;
+        else rank = 4;
       }
-      return true;
-    });
+      matched.push({ item, rank });
+    }
+
+    if (hasQuery) {
+      matched.sort((a, b) => a.rank - b.rank || a.item.word.localeCompare(b.item.word, "en"));
+    }
+    filteredWords = matched.map((m) => m.item);
 
     shownCount = 0;
     $("#wordGrid").innerHTML = "";
@@ -424,14 +443,31 @@
     const searchInput = $("#searchInput");
     const clearBtn = $("#clearSearch");
 
+    const runSearchNow = () => {
+      clearTimeout(searchTimer);
+      const val = searchInput.value;
+      clearBtn.classList.toggle("hidden", !val);
+      state.query = val;
+      if (allWords.length) applyFilters();
+    };
+
     searchInput.addEventListener("input", () => {
       const val = searchInput.value;
       clearBtn.classList.toggle("hidden", !val);
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         state.query = val;
-        applyFilters();
-      }, 120);
+        if (allWords.length) applyFilters();
+      }, 80);
+    });
+
+    searchInput.addEventListener("search", runSearchNow);
+    searchInput.addEventListener("change", runSearchNow);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSearchNow();
+      }
     });
 
     clearBtn.onclick = () => {
