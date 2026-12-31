@@ -1,33 +1,5 @@
 /* LevelUp English · Dictionary (Oxford 5000 EN–TR + Pexels) */
 
-.top-nav-links {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.top-nav-link {
-  text-decoration: none;
-  color: #5b6880;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  padding: 8px 13px;
-  border-radius: 9px;
-  transition: 0.18s;
-  white-space: nowrap;
-}
-
-.top-nav-link:hover {
-  background: #edf1f8;
-  color: var(--ink);
-}
-
-.top-nav-link.active {
-  background: var(--navy);
-  color: #fff;
-}
-
 /* Header */
 .dict-hero {
   display: flex;
@@ -54,48 +26,6 @@
   font-size: 14px;
   line-height: 1.65;
   max-width: 580px;
-}
-
-.dict-hero-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  background: #fff;
-  color: #3a4a63;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font: 700 12px "DM Sans", sans-serif;
-  cursor: pointer;
-  transition: 0.18s;
-}
-
-.icon-btn:hover {
-  border-color: #b7c6e4;
-  transform: translateY(-1px);
-}
-
-.icon-btn.configured {
-  border-color: #b8e8d7;
-  background: #f2fbf7;
-  color: #167e5f;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c5cdd9;
-}
-
-.icon-btn.configured .status-dot {
-  background: var(--green);
 }
 
 /* Stats strip */
@@ -703,60 +633,6 @@
   gap: 10px;
 }
 
-/* Settings modal */
-.settings-card {
-  width: min(460px, 100%);
-  background: #fff;
-  border-radius: 20px;
-  padding: 24px 26px;
-  box-shadow: 0 24px 70px rgba(13, 25, 46, 0.25);
-}
-
-.settings-card h3 {
-  margin: 0 0 8px;
-  font: 800 20px Manrope, sans-serif;
-}
-
-.settings-card p {
-  margin: 0 0 14px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.settings-card input {
-  width: 100%;
-  height: 44px;
-  border-radius: 10px;
-  border: 1.5px solid #dde3ee;
-  padding: 0 12px;
-  font: 500 13px monospace;
-  margin-bottom: 12px;
-  outline: none;
-}
-
-.settings-card input:focus {
-  border-color: var(--blue);
-}
-
-.settings-note {
-  background: #fff8eb;
-  border: 1px solid #f4dfb2;
-  color: #7b5718;
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 1.5;
-  margin-bottom: 14px;
-}
-
-.settings-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 /* Responsive */
 @media (max-width: 960px) {
   .word-grid {
@@ -774,14 +650,18 @@
 }
 
 @media (max-width: 650px) {
-  .top-nav-links {
-    gap: 4px;
-  }
-  .top-nav-link {
-    padding: 6px 9px;
-    font-size: 10px;
-  }
   .dict-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .dict-stats {
+    gap: 8px;
+  }
+  .dict-stat-card {
+    padding: 12px;
+  }
+  .filter-row {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -792,9 +672,9 @@
     grid-template-columns: 1fr;
   }
   .detail-body {
-    padding: 18px;
+    padding: 16px;
   }
   .detail-media {
-    height: 185px;
+    height: 170px;
   }
 }

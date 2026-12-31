@@ -1,0 +1,9 @@
+{
+  "name": "levelup-english",
+  "private": true,
+  "description": "MEB-aligned English practice exams, vocabulary lists and dictionary",
+  "scripts": {
+    "test": "node tools/validate.js",
+    "dev": "npx --yes serve ."
+  }
+}

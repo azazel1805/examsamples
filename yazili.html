@@ -1,31 +1,47 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yazılı Kelimeleri | LevelUp English</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#17223b;font:16px/1.55 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:20px}a{color:#3f5fe0}h1{font-size:1.5rem;margin:.5em 0}
-button,select,textarea{font:inherit}button:disabled{color:#17223b}[hidden]{display:none!important}button{cursor:pointer;border:1px solid #d8deea;background:#fff;color:inherit;border-radius:10px;padding:8px 14px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}nav .on,.main{background:#4a6cf7;color:#fff;font-weight:700}
-select,textarea{width:100%;padding:10px;border-radius:10px;background:#fff;color:inherit;border:1px solid #d8deea}
-.card,.passage{background:#fff;border-radius:14px;padding:16px;margin:12px 0}.passage{white-space:pre-line;border-left:3px solid #4a6cf7}
-.q{font-weight:700;margin-top:0}.opt{display:block;width:100%;text-align:left;margin:6px 0}
-.picked{border-color:#4a6cf7;background:#e8edff}.good{background:#c9f0da}.bad{background:#f8d0d5}
-table{width:100%;border-collapse:collapse;margin-top:12px}td{border-bottom:1px solid #d8deea;padding:10px 4px;vertical-align:top}td:last-child{text-align:right;width:40%}small{display:block;opacity:.7}
-label{display:block;margin:6px 0}.score{font-weight:700;font-size:1.1rem}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="9–11. sınıf İngilizce yazılı kelimeleri, anlam testi, boşluk doldurma, dil bilgisi, okuma ve yazma çalışmaları.">
+  <title>Yazılı Kelimeleri | LevelUp English</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
-<main>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><a href="index.html">← Ana sayfa</a><a href="sozluk.html">Oxford 5000 Sözlük →</a></div>
-<h1 id="title"></h1>
-<select id="grade" aria-label="Sınıf"></select>
-<p>Kelimeler OGM Materyal örneğinden derlendi; metin ve sorular özgündür. <a id="source" target="_blank" rel="noopener">OGM örneğini aç ↗</a></p>
-<nav><button class="on" data-view="list">Kelimeler</button><button data-view="meaning">Anlam testi</button><button data-view="cloze">Boşluk doldurma</button><button data-view="grammar">Dil bilgisi</button><button data-view="reading">Okuma</button><button data-view="writing">Yazma</button></nav>
-<div><select id="theme" aria-label="Tema"></select></div>
-<div id="app"></div>
-</main>
-<script src="yazili-data.js"></script><script src="yazili.js"></script>
+<body data-page="yazili">
+  <div id="siteHeader"></div>
+
+  <main class="container">
+    <div class="yazili-head">
+      <h1 id="title"></h1>
+      <a class="btn btn-sm" href="sozluk.html">Sözlük →</a>
+    </div>
+    <p class="yazili-note">Kelimeler OGM Materyal örneğinden derlendi; metin ve sorular özgündür. <a id="source" target="_blank" rel="noopener noreferrer">OGM örneğini aç ↗</a></p>
+
+    <div class="yazili-filters">
+      <select id="grade" aria-label="Sınıf"></select>
+      <div id="themeWrap"><select id="theme" aria-label="Tema"></select></div>
+    </div>
+
+    <nav class="yazili-nav" aria-label="Çalışma türü">
+      <button type="button" class="on" data-view="list">Kelimeler</button>
+      <button type="button" data-view="meaning">Anlam testi</button>
+      <button type="button" data-view="cloze">Boşluk doldurma</button>
+      <button type="button" data-view="grammar">Dil bilgisi</button>
+      <button type="button" data-view="reading">Okuma</button>
+      <button type="button" data-view="writing">Yazma</button>
+    </nav>
+
+    <div id="app"></div>
+  </main>
+
+  <footer><strong>LEVELUP ENGLISH</strong> · Yazılı kelime çalışmaları</footer>
+
+  <script src="nav.js?v=2"></script>
+  <script src="yazili-data.js"></script>
+  <script src="yazili.js"></script>
 </body>
 </html>

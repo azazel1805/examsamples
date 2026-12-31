@@ -9,35 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="sozluk.css?v=2">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="sozluk.css?v=3">
 </head>
-<body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+<body data-page="sozluk">
+  <div id="siteHeader"></div>
 
-  <header class="topbar">
-    <a class="brand" href="index.html" aria-label="LevelUp English ana sayfa">
-      <span class="brand-mark">L<span>+</span></span>
-      <span class="brand-copy"><strong>LEVELUP</strong><small>ENGLISH EXAMS</small></span>
-    </a>
-    <nav class="top-nav-links" aria-label="Ana menü">
-      <a class="top-nav-link" href="index.html">Sınavlar</a>
-      <a class="top-nav-link" href="yazili.html">Yazılı Kelimeleri</a>
-      <a class="top-nav-link active" href="sozluk.html" aria-current="page">Sözlük</a>
-    </nav>
-  </header>
-
-  <main class="shell">
+  <main class="container">
     <section class="dict-hero">
       <div>
-        <div class="eyebrow"><span></span> OXFORD 3000 &amp; 5000 · EN–TR</div>
-        <h1>İnteraktif <em>Sözlük</em></h1>
-        <p>Oxford 5000 listesindeki 4.958 kelimeyi Türkçe anlamları, telaffuz, örnek cümleler ve Pexels görselleriyle keşfet. İngilizce veya Türkçe arayabilirsin.</p>
+        <p class="eyebrow">Oxford 3000 &amp; 5000 · EN–TR</p>
+        <h1>İnteraktif Sözlük</h1>
+        <p>4.958 kelimeyi Türkçe anlamları, telaffuz ve örnek cümlelerle ara. İngilizce veya Türkçe arayabilirsin.</p>
       </div>
-      <div class="dict-hero-actions">
-        <button class="icon-btn" id="randomWordBtn" type="button">🎲 Rastgele kelime</button>
-      </div>
+      <button class="btn" id="randomWordBtn" type="button">🎲 Rastgele kelime</button>
     </section>
 
     <section class="dict-stats" aria-label="Sözlük istatistikleri">
@@ -186,6 +171,7 @@
     </div>
   </div>
 
-  <script src="sozluk.js?v=4"></script>
+  <script src="nav.js?v=2"></script>
+  <script src="sozluk.js?v=3"></script>
 </body>
 </html>
