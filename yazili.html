@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#17223b;font:16px/1.55 system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:20px}a{color:#3f5fe0}h1{font-size:1.5rem;margin:.5em 0}
-button,select,textarea{font:inherit}button:disabled{color:#17223b}button{cursor:pointer;border:1px solid #d8deea;background:#fff;color:inherit;border-radius:10px;padding:8px 14px}
+button,select,textarea{font:inherit}button:disabled{color:#17223b}[hidden]{display:none!important}button{cursor:pointer;border:1px solid #d8deea;background:#fff;color:inherit;border-radius:10px;padding:8px 14px}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}nav .on,.main{background:#4a6cf7;color:#fff;font-weight:700}
 select,textarea{width:100%;padding:10px;border-radius:10px;background:#fff;color:inherit;border:1px solid #d8deea}
 .card,.passage{background:#fff;border-radius:14px;padding:16px;margin:12px 0}.passage{white-space:pre-line;border-left:3px solid #4a6cf7}
@@ -20,8 +20,9 @@ label{display:block;margin:6px 0}.score{font-weight:700;font-size:1.1rem}
 <main>
 <a href="index.html">← Ana sayfa</a>
 <h1 id="title"></h1>
+<select id="grade" aria-label="Sınıf"></select>
 <p>Kelimeler OGM Materyal örneğinden derlendi; metin ve sorular özgündür. <a id="source" target="_blank" rel="noopener">OGM örneğini aç ↗</a></p>
-<nav><button class="on" data-view="list">Kelimeler</button><button data-view="meaning">Anlam testi</button><button data-view="cloze">Boşluk doldurma</button><button data-view="reading">Okuma</button><button data-view="writing">Yazma</button></nav>
+<nav><button class="on" data-view="list">Kelimeler</button><button data-view="meaning">Anlam testi</button><button data-view="cloze">Boşluk doldurma</button><button data-view="grammar">Dil bilgisi</button><button data-view="reading">Okuma</button><button data-view="writing">Yazma</button></nav>
 <div><select id="theme" aria-label="Tema"></select></div>
 <div id="app"></div>
 </main>
