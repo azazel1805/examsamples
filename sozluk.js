@@ -1,7 +1,6 @@
 (() => {
   const DATA_URL = "data/oxford_master_5000.json";
   const FAV_STORAGE_KEY = "levelup_dict_favs";
-  const PEXELS_KEY_STORAGE = "levelup_pexels_key";
   const PEXELS_CACHE_STORAGE = "levelup_pexels_cache";
   const EXTERNAL_CACHE_STORAGE = "levelup_ext_dict_cache";
   const PAGE_SIZE = 60;
@@ -66,26 +65,6 @@
   const favorites = new Set(loadJson(FAV_STORAGE_KEY, []));
   const pexelsCache = loadJson(PEXELS_CACHE_STORAGE, {});
   const externalCache = loadJson(EXTERNAL_CACHE_STORAGE, {});
-
-  const getPexelsKey = () => {
-    const stored = (localStorage.getItem(PEXELS_KEY_STORAGE) || "").trim();
-    if (stored) return stored;
-    const cfg = (typeof window.PEXELS_API_KEY === "string" ? window.PEXELS_API_KEY : "").trim();
-    if (cfg && cfg !== "YOUR_PEXELS_API_KEY_HERE") return cfg;
-    return "";
-  };
-
-  const updatePexelsButton = () => {
-    const btn = $("#pexelsBtn");
-    const isActive = serverPexelsStatus === "active" || Boolean(getPexelsKey());
-    btn.classList.toggle("configured", isActive);
-    btn.lastElementChild.textContent =
-      serverPexelsStatus === "active"
-        ? "Pexels aktif (env)"
-        : getPexelsKey()
-          ? "Pexels aktif"
-          : "Pexels görselleri";
-  };
 
   const speakWord = (word, audioUrl = "") => {
     if (audioUrl) {
@@ -335,94 +314,46 @@
     setMediaPlaceholder(word, "Pexels görseli yükleniyor...");
     pexelsAbort = new AbortController();
 
-    // 1. Prefer Vercel serverless endpoint reading process.env.PEXELS_API_KEY
-    if (serverPexelsStatus !== "unconfigured" && serverPexelsStatus !== "unavailable") {
-      try {
-        const res = await fetch(`/api/pexels?q=${encodeURIComponent(word)}`, {
-          signal: pexelsAbort.signal
-        });
-        if (res.ok) {
-          serverPexelsStatus = "active";
-          updatePexelsButton();
-          const data = await res.json();
-          if (!data.photo) {
-            pexelsCache[cacheKey] = { none: true };
-            saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
-            setMediaPlaceholder(word, "Bu kelime için uygun fotoğraf bulunamadı.");
-            return;
-          }
-          pexelsCache[cacheKey] = data.photo;
-          saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
-          if (currentDetailWord && currentDetailWord.word.toLowerCase() === cacheKey) {
-            applyPexelsPhoto(word, data.photo);
-          }
-          return;
-        }
-        if (res.status === 503) {
-          serverPexelsStatus = "unconfigured";
-          updatePexelsButton();
-        } else if (res.status === 404) {
-          serverPexelsStatus = "unavailable";
-        } else if (res.status === 429) {
-          setMediaPlaceholder(word, "Pexels istek limiti doldu, biraz sonra tekrar dene.");
-          return;
-        }
-      } catch (err) {
-        if (err.name === "AbortError") return;
-        serverPexelsStatus = "unavailable";
-      }
-    }
-
-    // 2. Fallback: user-supplied browser API key in localStorage (if server env not set)
-    const apiKey = getPexelsKey();
-    if (!apiKey) {
-      setMediaPlaceholder(
-        word,
-        serverPexelsStatus === "unconfigured"
-          ? "Vercel'de PEXELS_API_KEY tanımlı değil. İstersen sağ üstten geçici anahtar ekleyebilirsin."
-          : "Görsel görmek için Vercel PEXELS_API_KEY veya sağ üstten Pexels API anahtarı ekleyebilirsin."
-      );
+    // Fetch via Vercel serverless endpoint (/api/pexels reading process.env.PEXELS_API_KEY)
+    if (serverPexelsStatus === "unconfigured" || serverPexelsStatus === "unavailable") {
+      setMediaPlaceholder(word, "Görsel şu an kullanılamıyor.");
       return;
     }
 
     try {
-      const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(word)}&per_page=1&orientation=landscape`;
-      const res = await fetch(url, {
-        headers: { Authorization: apiKey },
+      const res = await fetch(`/api/pexels?q=${encodeURIComponent(word)}`, {
         signal: pexelsAbort.signal
       });
-      if (!res.ok) {
-        if (res.status === 401 || res.status === 403) {
-          setMediaPlaceholder(word, "Pexels API anahtarı geçersiz görünüyor.");
-        } else if (res.status === 429) {
-          setMediaPlaceholder(word, "Pexels istek limiti doldu, biraz sonra tekrar dene.");
-        } else {
-          setMediaPlaceholder(word, "Pexels görseli şu an alınamadı.");
+      if (res.ok) {
+        serverPexelsStatus = "active";
+        const data = await res.json();
+        if (!data.photo) {
+          pexelsCache[cacheKey] = { none: true };
+          saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
+          setMediaPlaceholder(word, "Bu kelime için uygun fotoğraf bulunamadı.");
+          return;
+        }
+        pexelsCache[cacheKey] = data.photo;
+        saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
+        if (currentDetailWord && currentDetailWord.word.toLowerCase() === cacheKey) {
+          applyPexelsPhoto(word, data.photo);
         }
         return;
       }
-      const data = await res.json();
-      const first = data.photos && data.photos[0];
-      if (!first) {
-        pexelsCache[cacheKey] = { none: true };
-        saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
-        setMediaPlaceholder(word, "Bu kelime için uygun fotoğraf bulunamadı.");
-        return;
-      }
-      const cached = {
-        src: first.src.large || first.src.medium,
-        alt: first.alt || word,
-        photographer: first.photographer,
-        photographer_url: first.photographer_url,
-        url: first.url
-      };
-      pexelsCache[cacheKey] = cached;
-      saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
-      if (currentDetailWord && currentDetailWord.word.toLowerCase() === cacheKey) {
-        applyPexelsPhoto(word, cached);
+      if (res.status === 503) {
+        serverPexelsStatus = "unconfigured";
+        setMediaPlaceholder(word, "Görsel servisi henüz yapılandırılmadı.");
+      } else if (res.status === 404) {
+        serverPexelsStatus = "unavailable";
+        setMediaPlaceholder(word, "Görsel şu an kullanılamıyor.");
+      } else if (res.status === 429) {
+        setMediaPlaceholder(word, "Pexels istek limiti doldu, biraz sonra tekrar dene.");
+      } else {
+        setMediaPlaceholder(word, "Pexels görseli şu an alınamadı.");
       }
     } catch (err) {
       if (err.name === "AbortError") return;
+      serverPexelsStatus = "unavailable";
       setMediaPlaceholder(word, "Görsel yüklenirken bağlantı hatası oluştu.");
     }
   };
@@ -753,33 +684,6 @@
       }
     };
 
-    // Pexels settings modal
-    const pexelsModal = $("#pexelsModal");
-    $("#pexelsBtn").onclick = () => {
-      $("#pexelsKeyInput").value = localStorage.getItem(PEXELS_KEY_STORAGE) || "";
-      pexelsModal.classList.remove("hidden");
-    };
-    $("#closePexelsModal").onclick = () => pexelsModal.classList.add("hidden");
-    pexelsModal.onclick = (e) => {
-      if (e.target === pexelsModal) pexelsModal.classList.add("hidden");
-    };
-    $("#savePexelsKey").onclick = () => {
-      const val = $("#pexelsKeyInput").value.trim();
-      if (val) {
-        localStorage.setItem(PEXELS_KEY_STORAGE, val);
-      }
-      updatePexelsButton();
-      pexelsModal.classList.add("hidden");
-      if (currentDetailWord) loadPexelsImage(currentDetailWord.word);
-    };
-    $("#removePexelsKey").onclick = () => {
-      localStorage.removeItem(PEXELS_KEY_STORAGE);
-      $("#pexelsKeyInput").value = "";
-      updatePexelsButton();
-      pexelsModal.classList.add("hidden");
-      if (currentDetailWord) loadPexelsImage(currentDetailWord.word);
-    };
-
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (!$("#detailModal").classList.contains("hidden")) {
@@ -790,15 +694,12 @@
         if (e.key === "ArrowRight" && currentDetailIndex >= 0 && currentDetailIndex < filteredWords.length - 1) {
           openDetail(filteredWords[currentDetailIndex + 1], currentDetailIndex + 1);
         }
-      } else if (!$("#pexelsModal").classList.contains("hidden") && e.key === "Escape") {
-        pexelsModal.classList.add("hidden");
       }
     });
   };
 
   const init = async () => {
     buildAlphabetBar();
-    updatePexelsButton();
     wireEvents();
     $("#statFav").textContent = favorites.size.toLocaleString("tr-TR");
 

@@ -37,10 +37,6 @@
       </div>
       <div class="dict-hero-actions">
         <button class="icon-btn" id="randomWordBtn" type="button">🎲 Rastgele kelime</button>
-        <button class="icon-btn" id="pexelsBtn" type="button">
-          <span class="status-dot"></span>
-          <span>Pexels görselleri</span>
-        </button>
       </div>
     </section>
 
@@ -190,23 +186,6 @@
     </div>
   </div>
 
-  <!-- Pexels API Key settings modal -->
-  <div id="pexelsModal" class="dict-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pexelsTitle">
-    <div class="settings-card">
-      <h3 id="pexelsTitle">Pexels Görsel Ayarları</h3>
-      <p>Kelime kartlarına otomatik fotoğraf eklemek için Pexels API anahtarını buraya girebilirsin. Anahtar sadece tarayıcında (<code>localStorage</code>) saklanır.</p>
-      <div class="settings-note">
-        <strong>Güvenlik notu:</strong> API anahtarını açık GitHub deposuna doğrudan yükleme. Yerelde kullanmak için bu alana girmen veya gitignore'daki <code>pexels-config.js</code> dosyasını kullanman yeterlidir.
-      </div>
-      <input id="pexelsKeyInput" type="password" placeholder="Pexels API anahtarı..." autocomplete="off">
-      <div class="settings-actions">
-        <button id="removePexelsKey" class="secondary-btn" type="button">Anahtarı sil</button>
-        <button id="closePexelsModal" class="secondary-btn" type="button">Vazgeç</button>
-        <button id="savePexelsKey" class="primary-btn" type="button">Kaydet</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="sozluk.js?v=3"></script>
+  <script src="sozluk.js?v=4"></script>
 </body>
 </html>
