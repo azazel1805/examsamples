@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Oxford 3000 &amp; 5000 İngilizce–Türkçe interaktif sözlük, telaffuz, örnek cümleler ve Pexels görselleri.">
+  <title>Oxford 5000 Sözlük | LevelUp English</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="sozluk.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="LevelUp English ana sayfa">
+      <span class="brand-mark">L<span>+</span></span>
+      <span class="brand-copy"><strong>LEVELUP</strong><small>ENGLISH EXAMS</small></span>
+    </a>
+    <nav class="top-nav-links" aria-label="Ana menü">
+      <a class="top-nav-link" href="index.html">Sınavlar</a>
+      <a class="top-nav-link" href="yazili.html">Yazılı Kelimeleri</a>
+      <a class="top-nav-link active" href="sozluk.html" aria-current="page">Sözlük</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="dict-hero">
+      <div>
+        <div class="eyebrow"><span></span> OXFORD 3000 &amp; 5000 · EN–TR</div>
+        <h1>İnteraktif <em>Sözlük</em></h1>
+        <p>Oxford 5000 listesindeki 4.958 kelimeyi Türkçe anlamları, telaffuz, örnek cümleler ve Pexels görselleriyle keşfet. İngilizce veya Türkçe arayabilirsin.</p>
+      </div>
+      <div class="dict-hero-actions">
+        <button class="icon-btn" id="randomWordBtn" type="button">🎲 Rastgele kelime</button>
+        <button class="icon-btn" id="pexelsBtn" type="button">
+          <span class="status-dot"></span>
+          <span>Pexels görselleri</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="dict-stats" aria-label="Sözlük istatistikleri">
+      <div class="dict-stat-card"><span>TOPLAM KELİME</span><strong id="statTotal">—</strong></div>
+      <div class="dict-stat-card"><span>OXFORD 3000</span><strong id="statOx3000">—</strong></div>
+      <div class="dict-stat-card"><span>OXFORD 5000</span><strong id="statOx5000">—</strong></div>
+      <div class="dict-stat-card"><span>FAVORİLERİM</span><strong id="statFav">0</strong></div>
+    </section>
+
+    <section class="dict-controls" aria-label="Arama ve filtreler">
+      <div class="search-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" placeholder="İngilizce veya Türkçe kelime ara... (örn. abandon, yetenek)" autocomplete="off">
+          <button id="clearSearch" class="clear-search hidden" type="button" aria-label="Aramayı temizle">×</button>
+        </div>
+
+        <select id="oxfordFilter" class="dict-select" aria-label="Oxford listesi">
+          <option value="all">Tüm listeler</option>
+          <option value="3000">Oxford 3000</option>
+          <option value="5000">Oxford 5000</option>
+        </select>
+
+        <select id="posFilter" class="dict-select" aria-label="Kelime türü">
+          <option value="all">Tüm türler</option>
+          <option value="noun">İsim (noun)</option>
+          <option value="verb">Fiil (verb)</option>
+          <option value="adjective">Sıfat (adjective)</option>
+          <option value="adverb">Zarf (adverb)</option>
+          <option value="preposition">Edat (preposition)</option>
+          <option value="conjunction">Bağlaç (conjunction)</option>
+          <option value="pronoun">Zamir (pronoun)</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <div class="pill-group" id="levelPills" role="group" aria-label="CEFR seviyesi">
+          <button class="pill active" data-level="all" type="button">Tümü</button>
+          <button class="pill" data-level="a1" type="button">A1</button>
+          <button class="pill" data-level="a2" type="button">A2</button>
+          <button class="pill" data-level="b1" type="button">B1</button>
+          <button class="pill" data-level="b2" type="button">B2</button>
+          <button class="pill" data-level="c1" type="button">C1</button>
+          <button class="pill fav-pill" data-level="fav" type="button">★ Favoriler</button>
+        </div>
+        <button id="resetFiltersBtn" class="back-btn" type="button">Filtreleri sıfırla</button>
+      </div>
+
+      <div class="alphabet-bar" id="alphabetBar" aria-label="Harfe göre filtrele"></div>
+    </section>
+
+    <div class="results-meta">
+      <span id="resultsCount">Yükleniyor...</span>
+      <span>Kartlara tıklayarak görsel ve detayları açabilirsin</span>
+    </div>
+
+    <div id="loadingState" class="loading-state">Sözlük verileri yükleniyor...</div>
+    <div id="wordGrid" class="word-grid hidden"></div>
+    <div id="emptyState" class="empty-state hidden">
+      <h3>Sonuç bulunamadı</h3>
+      <p>Arama terimini veya filtreleri değiştirerek tekrar deneyebilirsin.</p>
+    </div>
+
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="primary-btn hidden" type="button">Daha fazla göster <span>↓</span></button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-brand">LEVELUP <span>ENGLISH</span></div>
+    <p>Oxford 3000 &amp; 5000 · Türkçe Anlamlar · Pexels Görselleri</p>
+    <small>Educational practice platform · Grades 5–12</small>
+  </footer>
+
+  <!-- Word detail modal -->
+  <div id="detailModal" class="dict-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailWord">
+    <div class="dict-modal-card">
+      <div class="detail-media" id="detailMedia">
+        <button class="detail-close" id="closeDetailBtn" type="button" aria-label="Kapat">×</button>
+        <div class="detail-media-placeholder" id="detailPlaceholder">
+          <div>
+            <span id="placeholderWord">WORD</span>
+            <small id="placeholderHint">Pexels görseli yükleniyor...</small>
+          </div>
+        </div>
+        <img id="detailImg" class="hidden" alt="">
+        <div id="pexelsCredit" class="pexels-credit hidden"></div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-head">
+          <div>
+            <h2 id="detailWord">word</h2>
+            <div class="detail-ipa-row">
+              <span id="detailIpa"></span>
+              <span id="detailBadges" class="word-badges"></span>
+            </div>
+          </div>
+          <div class="word-card-actions">
+            <button id="detailSpeakBtn" class="mini-icon-btn" type="button" title="Telaffuz dinle" aria-label="Telaffuz dinle">🔊</button>
+            <button id="detailFavBtn" class="mini-icon-btn fav" type="button" title="Favorilere ekle" aria-label="Favorilere ekle">☆</button>
+          </div>
+        </div>
+
+        <div class="detail-tr-box">
+          <small>TÜRKÇE ANLAMI</small>
+          <strong id="detailTr">—</strong>
+        </div>
+
+        <div id="detailExamplesWrap" class="detail-section hidden">
+          <h4>Örnek Cümleler</h4>
+          <div id="detailExamples" class="example-list"></div>
+        </div>
+
+        <div id="detailCollocWrap" class="detail-section hidden">
+          <h4>Yaygın Kullanımlar (Collocations)</h4>
+          <div id="detailColloc" class="chip-list"></div>
+        </div>
+
+        <div id="detailSynWrap" class="detail-section hidden">
+          <h4>Eş Anlamlılar (Synonyms)</h4>
+          <div id="detailSyn" class="chip-list"></div>
+        </div>
+
+        <div id="detailAntWrap" class="detail-section hidden">
+          <h4>Zıt Anlamlılar (Antonyms)</h4>
+          <div id="detailAnt" class="chip-list"></div>
+        </div>
+
+        <div class="detail-nav">
+          <button id="prevWordBtn" class="secondary-btn" type="button">← Önceki</button>
+          <button id="nextWordBtn" class="primary-btn" type="button">Sonraki kelime <span>→</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pexels API Key settings modal -->
+  <div id="pexelsModal" class="dict-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pexelsTitle">
+    <div class="settings-card">
+      <h3 id="pexelsTitle">Pexels Görsel Ayarları</h3>
+      <p>Kelime kartlarına otomatik fotoğraf eklemek için Pexels API anahtarını buraya girebilirsin. Anahtar sadece tarayıcında (<code>localStorage</code>) saklanır.</p>
+      <div class="settings-note">
+        <strong>Güvenlik notu:</strong> API anahtarını açık GitHub deposuna doğrudan yükleme. Yerelde kullanmak için bu alana girmen veya gitignore'daki <code>pexels-config.js</code> dosyasını kullanman yeterlidir.
+      </div>
+      <input id="pexelsKeyInput" type="password" placeholder="Pexels API anahtarı..." autocomplete="off">
+      <div class="settings-actions">
+        <button id="removePexelsKey" class="secondary-btn" type="button">Anahtarı sil</button>
+        <button id="closePexelsModal" class="secondary-btn" type="button">Vazgeç</button>
+        <button id="savePexelsKey" class="primary-btn" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sozluk.js"></script>
+</body>
+</html>
