@@ -3,132 +3,141 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="5–12. sınıflar için seviyeye göre İngilizce deneme sınavları ve anında değerlendirme.">
-  <title>LevelUp English | Interactive Exams</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="5–12. sınıflar için MEB müfredatına uygun İngilizce deneme sınavları, yazılı kelimeleri ve sözlük.">
+  <title>LevelUp English | MEB Deneme Sınavları</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="LevelUp English ana sayfa">
-      <span class="brand-mark">L<span>+</span></span>
-      <span class="brand-copy"><strong>LEVELUP</strong><small>ENGLISH EXAMS</small></span>
-    </a>
-    <div class="topbar-right"><span class="live-dot"></span><span>INTERACTIVE LEARNING</span><span class="top-divider"></span><a class="top-grade" href="yazili.html">YAZILI KELİMELERİ · 9–11</a><span class="top-divider"></span><a class="top-grade" href="sozluk.html">SÖZLÜK · 5000 →</a></div>
-  </header>
+<body data-page="exams">
+  <div id="siteHeader"></div>
 
-  <main class="shell">
+  <main class="container">
     <section id="homeView">
-      <div class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow"><span></span> YOUR NEXT LEVEL STARTS HERE</div>
-          <h1>İngilizceni<br><em>bir üst seviyeye</em> taşı.</h1>
-          <p>Sınıfını ve sınav modunu seç. Seviyene uygun soruları çöz, sonucunu anında gör ve gelişimini takip et.</p>
-          <div class="hero-stats">
-            <div><strong>8</strong><span>SINIF DÜZEYİ</span></div>
-            <i></i><div><strong>3</strong><span>SINAV MODU</span></div>
-            <i></i><div><strong>10</strong><span>SORU / SINAV</span></div>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-          <div class="hero-orb"><span>EN</span><b>01</b></div>
-          <div class="float-card float-card-top"><span class="float-icon">✦</span><div><b>Learn</b><small>Every day</small></div></div>
-          <div class="float-card float-card-bottom"><span class="float-check">✓</span><div><b>Track progress</b><small>Instant results</small></div></div>
-          <div class="spark spark-one">✳</div><div class="spark spark-two">✦</div>
+      <div class="intro">
+        <p class="eyebrow">MEB müfredatına uygun</p>
+        <h1>Sınıfına uygun İngilizce sınavı çöz.</h1>
+        <p class="lead">5–12. sınıflar için her sınıfta 5 hazır deneme sınavı. Her sınav 10 soru, 100 puan; bitince doğru cevaplar ve açıklamalarla birlikte sonucunu görürsün.</p>
+        <div class="quick-links">
+          <a href="yazili.html">Yazılı kelimeleri · 9–11 →</a>
+          <a href="sozluk.html">Oxford 5000 sözlük →</a>
         </div>
       </div>
 
-      <section class="selection-panel">
-        <div class="section-heading">
-          <div><span class="step-label">01 / SET UP YOUR EXAM</span><h2>Sınavını oluştur</h2></div>
-          <span class="panel-note">Yaklaşık 10–15 dakika</span>
-        </div>
-        <div class="field-block">
-          <div class="field-title"><span class="number">1</span><div><strong>Sınıf düzeyini seç</strong><small>Öğrenme çıktıları sınıf seviyesine göre düzenlenmiştir.</small></div></div>
-          <div class="grade-grid" id="gradeGrid">
-            <button class="grade-card selected" data-grade="5"><span>GRADE</span><strong>05</strong><small>5. Sınıf</small></button>
-            <button class="grade-card" data-grade="6"><span>GRADE</span><strong>06</strong><small>6. Sınıf</small></button>
-            <button class="grade-card" data-grade="7"><span>GRADE</span><strong>07</strong><small>7. Sınıf</small></button>
-            <button class="grade-card" data-grade="8"><span>GRADE</span><strong>08</strong><small>8. Sınıf</small></button>
-            <button class="grade-card" data-grade="9"><span>GRADE</span><strong>09</strong><small>9. Sınıf</small></button>
-            <button class="grade-card" data-grade="10"><span>GRADE</span><strong>10</strong><small>10. Sınıf</small></button>
-            <button class="grade-card" data-grade="11"><span>GRADE</span><strong>11</strong><small>11. Sınıf</small></button>
-            <button class="grade-card" data-grade="12"><span>GRADE</span><strong>12</strong><small>12. Sınıf</small></button>
+      <section class="setup card" aria-label="Sınav ayarları">
+        <div class="setup-step">
+          <div class="step-head"><h2>1. Sınıfını seç</h2><span>5–12. sınıf</span></div>
+          <div id="gradeList" class="grade-list" role="group" aria-label="Sınıf düzeyi">
+            <button type="button" class="chip selected" data-grade="5" aria-pressed="true">5</button>
+            <button type="button" class="chip" data-grade="6" aria-pressed="false">6</button>
+            <button type="button" class="chip" data-grade="7" aria-pressed="false">7</button>
+            <button type="button" class="chip" data-grade="8" aria-pressed="false">8</button>
+            <button type="button" class="chip" data-grade="9" aria-pressed="false">9</button>
+            <button type="button" class="chip" data-grade="10" aria-pressed="false">10</button>
+            <button type="button" class="chip" data-grade="11" aria-pressed="false">11</button>
+            <button type="button" class="chip" data-grade="12" aria-pressed="false">12</button>
           </div>
         </div>
-        <div class="field-block mode-block">
-          <div class="field-title"><span class="number">2</span><div><strong>Sınav modunu seç</strong><small>Her sınavda 3 kolay, 3 orta ve 4 zor soru bulunur. Mod, soruların genel düşünme ve dil kullanım düzeyini belirler.</small></div></div>
-          <div class="mode-grid">
-            <button class="mode-card mode-easy" data-mode="easy">
-              <span class="mode-icon">◒</span><span class="mode-tag">MODE 01</span><strong>Kolay</strong><small>Temel bilgi ve dil kullanımı. Konuya alışmak için ideal.</small><span class="mode-select">SEÇ</span>
-            </button>
-            <button class="mode-card mode-medium selected" data-mode="medium">
-              <span class="mode-icon">◐</span><span class="mode-tag">MODE 02 · POPULAR</span><strong>Orta</strong><small>Uygulama, metin anlama ve yorumlama dengesi.</small><span class="mode-select">SEÇİLDİ</span>
-            </button>
-            <button class="mode-card mode-hard" data-mode="hard">
-              <span class="mode-icon">◕</span><span class="mode-tag">MODE 03</span><strong>Zor</strong><small>Daha kapsamlı bağlam, çıkarım ve ileri düzey düşünme.</small><span class="mode-select">SEÇ</span>
-            </button>
-          </div>
+
+        <div class="setup-step">
+          <div class="step-head"><h2>2. Sınavını seç</h2><span id="examCountLabel">5 hazır sınav</span></div>
+          <div id="examList" class="exam-list" role="group" aria-label="Deneme sınavı"></div>
         </div>
-        <div class="exam-summary">
-          <div class="summary-left"><span class="summary-icon">✧</span><div><strong id="summaryTitle">5. Sınıf · Orta Mod</strong><small>10 soru <b>·</b> 100 puan <b>·</b> Otomatik değerlendirme <b>·</b> Soru havuzu: <strong id="bankCount">118</strong></small></div></div>
-          <button class="primary-btn" id="startBtn">Sınava başla <span>→</span></button>
+
+        <div class="setup-footer">
+          <div>
+            <strong id="summaryTitle">5. Sınıf · MEB Deneme 1</strong>
+            <small id="summaryDesc">10 soru · 100 puan · Otomatik değerlendirme</small>
+          </div>
+          <button type="button" class="btn btn-primary" id="startBtn">Sınava başla <span aria-hidden="true">→</span></button>
         </div>
       </section>
-      <div class="below-note"><a href="yazili.html" style="color:inherit;font-weight:700">9, 10 ve 11. sınıf 2. yazılı kelime çalışması →</a><span style="margin:0 8px">·</span><a href="sozluk.html" style="color:inherit;font-weight:700">Oxford 5000 İngilizce–Türkçe Sözlük →</a></div>
-      <div class="below-note"><span>ⓘ</span> Seçtiğin sınıf ve moda göre 118’den fazla soru arasından 10 farklı soru seçilir; cevapların sınav sonunda otomatik değerlendirilir.</div>
     </section>
 
-    <section id="examView" class="hidden">
-      <div class="exam-topline"><button class="back-btn" id="exitExam">← Sınav seçim ekranı</button><span id="examMeta">5. Sınıf · Orta Mod</span></div>
-      <div class="exam-header">
-        <div><span class="step-label">YOUR EXAM</span><h2 id="examTitle">5. Sınıf İngilizce</h2><p>Her soru 10 puandır. En uygun seçeneği işaretle.</p></div>
+    <section id="examView" class="hidden" aria-label="Sınav">
+      <div class="view-top">
+        <button type="button" class="btn btn-ghost btn-sm" id="exitExam">← Sınavdan çık</button>
+        <span class="view-meta" id="examMeta">5. Sınıf · MEB Deneme 1</span>
+      </div>
+      <div class="exam-header card">
+        <div>
+          <h2 id="examTitle">MEB Deneme 1</h2>
+          <p id="examTopic">10 soru · Her doğru cevap 10 puan</p>
+        </div>
         <div class="timer-box"><span>GEÇEN SÜRE</span><strong id="timer">00:00</strong></div>
       </div>
-      <div class="progress-wrap"><div class="progress-label"><span id="progressText">0 / 10 cevaplandı</span><span id="progressPercent">0%</span></div><div class="progress-track"><div id="progressBar"></div></div></div>
+      <div class="progress">
+        <div class="progress-label"><span id="progressText">0 / 10 cevaplandı</span><span id="progressPercent">0%</span></div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+      </div>
       <div class="exam-layout">
-        <div class="question-column">
-          <div class="question-card">
-            <div class="question-meta"><span id="questionNumber">QUESTION 01 / 10</span><span id="difficultyBadge" class="difficulty easy">KOLAY</span></div>
+        <div>
+          <div class="question-card card">
+            <div class="question-meta"><span id="questionNumber">SORU 01 / 10</span><span id="difficultyBadge" class="badge badge-easy">KOLAY</span></div>
             <div id="passageBox" class="passage hidden"></div>
             <h3 id="questionText"></h3>
-            <div id="optionsList" class="options-list"></div>
+            <div id="optionsList" class="options"></div>
           </div>
-          <div class="question-controls"><button class="secondary-btn" id="prevBtn">← Önceki</button><span id="answeredHint">Bir seçenek işaretle</span><button class="primary-btn" id="nextBtn">Sonraki soru <span>→</span></button></div>
+          <div class="question-controls">
+            <button type="button" class="btn" id="prevBtn">← Önceki</button>
+            <span class="hint" id="answeredHint">Bir seçenek işaretle</span>
+            <button type="button" class="btn btn-primary" id="nextBtn">Sonraki soru →</button>
+          </div>
         </div>
-        <aside class="question-nav">
-          <strong>Soru listesi</strong><small>İşaretlediğin sorular renklendirilir.</small>
-          <div id="questionDots" class="question-dots"></div>
-          <div class="nav-legend"><span><i class="legend-done"></i> Cevaplandı</span><span><i class="legend-current"></i> Şu anki soru</span></div>
-          <button id="finishBtn" class="finish-btn">Sınavı bitir <span>✓</span></button>
+        <aside class="question-nav card">
+          <h3>Soru listesi</h3>
+          <p>İşaretlediğin sorular yeşile döner.</p>
+          <div id="questionDots" class="q-dots"></div>
+          <button type="button" class="btn" id="finishBtn">Sınavı bitir ✓</button>
         </aside>
       </div>
     </section>
 
-    <section id="resultView" class="hidden">
-      <div class="result-topline"><span class="step-label">EXAM COMPLETED</span><button class="back-btn" id="homeFromResult">← Ana sayfa</button></div>
+    <section id="resultView" class="hidden" aria-label="Sınav sonucu">
+      <div class="view-top">
+        <button type="button" class="btn btn-ghost btn-sm" id="homeFromResult">← Sınav seçimine dön</button>
+        <span class="view-meta" id="resultMeta"></span>
+      </div>
       <div class="result-hero">
-        <div class="result-score-ring" id="scoreRing"><div><strong id="scoreValue">0</strong><span>/ 100</span></div></div>
-        <div class="result-copy"><span class="result-kicker">SINAV SONUCUN</span><h2 id="resultHeadline">Güzel bir başlangıç!</h2><p id="resultMessage">Sonuçların aşağıda.</p><div class="result-chips"><span id="correctChip">✓ 0 Doğru</span><span id="wrongChip">× 0 Yanlış</span><span id="timeChip">◷ 00:00</span></div></div>
+        <div class="score-ring" id="scoreRing"><div><strong id="scoreValue">0</strong><span>/ 100</span></div></div>
+        <div>
+          <h2 id="resultHeadline">Sonuçların hazır</h2>
+          <p id="resultMessage"></p>
+          <div class="chips"><span id="correctChip">✓ 0 Doğru</span><span id="wrongChip">× 0 Yanlış</span><span id="timeChip">◷ 00:00</span></div>
+        </div>
       </div>
       <div class="result-stats">
-        <div><span>BAŞARI ORANI</span><strong id="percentStat">%0</strong></div>
-        <div><span>DOĞRU CEVAP</span><strong id="correctStat">0</strong></div>
-        <div><span>YANLIŞ CEVAP</span><strong id="wrongStat">0</strong></div>
-        <div><span>BOŞ SORU</span><strong id="blankStat">0</strong></div>
+        <div class="stat card"><span>BAŞARI ORANI</span><strong id="percentStat">%0</strong></div>
+        <div class="stat card"><span>DOĞRU</span><strong id="correctStat">0</strong></div>
+        <div class="stat card"><span>YANLIŞ</span><strong id="wrongStat">0</strong></div>
+        <div class="stat card"><span>BOŞ</span><strong id="blankStat">0</strong></div>
       </div>
-      <div class="review-heading"><div><span class="step-label">ANSWER REVIEW</span><h2>Cevaplarını incele</h2><p>Doğru cevapları ve açıklamaları kontrol ederek eksiklerini görebilirsin.</p></div><button class="primary-btn" id="retryBtn">Yeni sınav <span>↻</span></button></div>
+      <div class="review-head">
+        <div><h2>Cevaplarını incele</h2><p>Doğru cevapları ve açıklamaları kontrol et.</p></div>
+        <button type="button" class="btn btn-primary" id="retryBtn">Aynı sınavı tekrarla ↻</button>
+      </div>
       <div id="reviewList" class="review-list"></div>
     </section>
   </main>
-  <footer><div class="footer-brand">LEVELUP <span>ENGLISH</span></div><p>Learn with purpose. Improve with practice.</p><small>Educational practice platform · Grades 5–12</small></footer>
-  <div id="confirmModal" class="modal hidden"><div class="modal-card"><span class="modal-icon">?</span><h3>Sınavı bitirmek istiyor musun?</h3><p id="modalText">Cevaplanmamış soruların var.</p><div><button class="secondary-btn" id="continueBtn">Devam et</button><button class="primary-btn" id="confirmFinish">Sınavı bitir</button></div></div></div>
-  <script src="questions.js"></script>
-  <script src="app.js"></script>
+
+  <footer><strong>LEVELUP ENGLISH</strong> · MEB müfredatına uygun pratik platformu</footer>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Sınavı bitirmek istiyor musun?</h3>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="continueBtn">Devam et</button>
+        <button type="button" class="btn btn-primary" id="confirmFinish">Sınavı bitir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="nav.js?v=2"></script>
+  <script src="questions.js?v=2"></script>
+  <script src="meb-exams.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

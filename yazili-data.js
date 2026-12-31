@@ -53,7 +53,7 @@ window.YAZILI[9] = {
    ["moody","ruh hali çabuk değişen","a","He is ___: happy one minute and angry the next."],
    ["confident","kendine güvenen","a","She felt ___ because she had practised a lot."],
    ["adventurous","maceracı","a","My ___ uncle loves climbing and exploring new places."],
-   ["outgoing","dışa dönük","a","An ___ student makes new friends easily.","outgoing"],
+   ["outgoing","dışa dönük","a","An ___ student makes new friends easily."],
    ["cheerful","neşeli","a","Selin is always smiling; she is very ___."],
    ["creative","yaratıcı","a","___ people come up with new ideas."]
   ]
