@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="sozluk.css">
+  <link rel="stylesheet" href="sozluk.css?v=2">
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -104,8 +104,11 @@
     <div id="loadingState" class="loading-state">Sözlük verileri yükleniyor...</div>
     <div id="wordGrid" class="word-grid hidden"></div>
     <div id="emptyState" class="empty-state hidden">
-      <h3>Sonuç bulunamadı</h3>
-      <p>Arama terimini veya filtreleri değiştirerek tekrar deneyebilirsin.</p>
+      <h3 id="emptyTitle">Oxford 5000 listesinde bulunamadı</h3>
+      <p id="emptyDesc">Arama terimini değiştirebilir veya kelimeyi ücretsiz sözlükte arayabilirsin.</p>
+      <div class="empty-actions">
+        <button id="externalLookupBtn" class="primary-btn hidden" type="button">Ücretsiz sözlükte ara <span>→</span></button>
+      </div>
     </div>
 
     <div class="load-more-wrap">
@@ -154,6 +157,11 @@
           <strong id="detailTr">—</strong>
         </div>
 
+        <div id="detailDefsWrap" class="detail-section hidden">
+          <h4>İngilizce Tanımlar</h4>
+          <div id="detailDefs" class="example-list"></div>
+        </div>
+
         <div id="detailExamplesWrap" class="detail-section hidden">
           <h4>Örnek Cümleler</h4>
           <div id="detailExamples" class="example-list"></div>
@@ -199,6 +207,6 @@
     </div>
   </div>
 
-  <script src="sozluk.js?v=2"></script>
+  <script src="sozluk.js?v=3"></script>
 </body>
 </html>

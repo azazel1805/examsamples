@@ -3,6 +3,7 @@
   const FAV_STORAGE_KEY = "levelup_dict_favs";
   const PEXELS_KEY_STORAGE = "levelup_pexels_key";
   const PEXELS_CACHE_STORAGE = "levelup_pexels_cache";
+  const EXTERNAL_CACHE_STORAGE = "levelup_ext_dict_cache";
   const PAGE_SIZE = 60;
 
   const POS_TR = {
@@ -34,6 +35,8 @@
   let currentDetailIndex = -1;
   let currentDetailWord = null;
   let pexelsAbort = null;
+  let externalAbort = null;
+  let serverPexelsStatus = "unknown"; // unknown | active | unconfigured | unavailable
 
   const state = {
     query: "",
@@ -62,6 +65,7 @@
 
   const favorites = new Set(loadJson(FAV_STORAGE_KEY, []));
   const pexelsCache = loadJson(PEXELS_CACHE_STORAGE, {});
+  const externalCache = loadJson(EXTERNAL_CACHE_STORAGE, {});
 
   const getPexelsKey = () => {
     const stored = (localStorage.getItem(PEXELS_KEY_STORAGE) || "").trim();
@@ -73,12 +77,26 @@
 
   const updatePexelsButton = () => {
     const btn = $("#pexelsBtn");
-    const hasKey = Boolean(getPexelsKey());
-    btn.classList.toggle("configured", hasKey);
-    btn.lastElementChild.textContent = hasKey ? "Pexels aktif" : "Pexels görselleri";
+    const isActive = serverPexelsStatus === "active" || Boolean(getPexelsKey());
+    btn.classList.toggle("configured", isActive);
+    btn.lastElementChild.textContent =
+      serverPexelsStatus === "active"
+        ? "Pexels aktif (env)"
+        : getPexelsKey()
+          ? "Pexels aktif"
+          : "Pexels görselleri";
   };
 
-  const speakWord = (word) => {
+  const speakWord = (word, audioUrl = "") => {
+    if (audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.play().catch(() => speakWithSynthesis(word));
+      return;
+    }
+    speakWithSynthesis(word);
+  };
+
+  const speakWithSynthesis = (word) => {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(word);
@@ -109,9 +127,13 @@
 
   const makeBadges = (item, includePos = true) => {
     const frag = document.createDocumentFragment();
-    frag.append(makeLevelBadge(item.level));
-    if (item.oxford) {
-      frag.append(el("span", `OX ${item.oxford}`, "badge badge-ox"));
+    if (item.source === "external") {
+      frag.append(el("span", "DIŞ SÖZLÜK", "badge badge-ext"));
+    } else {
+      frag.append(makeLevelBadge(item.level));
+      if (item.oxford) {
+        frag.append(el("span", `OX ${item.oxford}`, "badge badge-ox"));
+      }
     }
     if (includePos && item.pos) {
       const label = POS_TR[item.pos] || item.pos;
@@ -165,6 +187,18 @@
     $("#resultsCount").textContent = countText;
 
     const empty = filteredWords.length === 0;
+    const extBtn = $("#externalLookupBtn");
+    if (empty && hasQuery && state.level !== "fav") {
+      $("#emptyTitle").textContent = `"${state.query.trim()}" Oxford 5000 listesinde yok`;
+      $("#emptyDesc").textContent = "Ücretsiz sözlükten anlam, telaffuz ve örnek cümle getirebilirsin.";
+      extBtn.classList.remove("hidden");
+    } else if (empty) {
+      $("#emptyTitle").textContent = "Sonuç bulunamadı";
+      $("#emptyDesc").textContent = "Arama terimini veya filtreleri değiştirerek tekrar deneyebilirsin.";
+      extBtn.classList.add("hidden");
+    } else {
+      extBtn.classList.add("hidden");
+    }
     $("#emptyState").classList.toggle("hidden", !empty);
     $("#wordGrid").classList.toggle("hidden", empty);
 
@@ -194,7 +228,7 @@
     speakBtn.setAttribute("aria-label", `${item.word} telaffuz`);
     speakBtn.onclick = (e) => {
       e.stopPropagation();
-      speakWord(item.word);
+      speakWord(item.word, item.audio || "");
     };
 
     const isFav = favorites.has(key);
@@ -298,14 +332,58 @@
       return;
     }
 
-    const apiKey = getPexelsKey();
-    if (!apiKey) {
-      setMediaPlaceholder(word, "Görsel görmek için sağ üstten Pexels API anahtarı ekleyebilirsin.");
-      return;
-    }
-
     setMediaPlaceholder(word, "Pexels görseli yükleniyor...");
     pexelsAbort = new AbortController();
+
+    // 1. Prefer Vercel serverless endpoint reading process.env.PEXELS_API_KEY
+    if (serverPexelsStatus !== "unconfigured" && serverPexelsStatus !== "unavailable") {
+      try {
+        const res = await fetch(`/api/pexels?q=${encodeURIComponent(word)}`, {
+          signal: pexelsAbort.signal
+        });
+        if (res.ok) {
+          serverPexelsStatus = "active";
+          updatePexelsButton();
+          const data = await res.json();
+          if (!data.photo) {
+            pexelsCache[cacheKey] = { none: true };
+            saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
+            setMediaPlaceholder(word, "Bu kelime için uygun fotoğraf bulunamadı.");
+            return;
+          }
+          pexelsCache[cacheKey] = data.photo;
+          saveJson(PEXELS_CACHE_STORAGE, pexelsCache);
+          if (currentDetailWord && currentDetailWord.word.toLowerCase() === cacheKey) {
+            applyPexelsPhoto(word, data.photo);
+          }
+          return;
+        }
+        if (res.status === 503) {
+          serverPexelsStatus = "unconfigured";
+          updatePexelsButton();
+        } else if (res.status === 404) {
+          serverPexelsStatus = "unavailable";
+        } else if (res.status === 429) {
+          setMediaPlaceholder(word, "Pexels istek limiti doldu, biraz sonra tekrar dene.");
+          return;
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        serverPexelsStatus = "unavailable";
+      }
+    }
+
+    // 2. Fallback: user-supplied browser API key in localStorage (if server env not set)
+    const apiKey = getPexelsKey();
+    if (!apiKey) {
+      setMediaPlaceholder(
+        word,
+        serverPexelsStatus === "unconfigured"
+          ? "Vercel'de PEXELS_API_KEY tanımlı değil. İstersen sağ üstten geçici anahtar ekleyebilirsin."
+          : "Görsel görmek için Vercel PEXELS_API_KEY veya sağ üstten Pexels API anahtarı ekleyebilirsin."
+      );
+      return;
+    }
 
     try {
       const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(word)}&per_page=1&orientation=landscape`;
@@ -349,6 +427,123 @@
     }
   };
 
+  const fetchDirectFreeDictionary = async (word, signal) => {
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`, {
+      signal
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const entry = Array.isArray(json) ? json[0] : null;
+    if (!entry) return null;
+
+    let ipa = entry.phonetic || "";
+    let audio = "";
+    if (Array.isArray(entry.phonetics)) {
+      for (const p of entry.phonetics) {
+        if (!ipa && p && p.text) ipa = p.text;
+        if (!audio && p && p.audio) audio = p.audio;
+      }
+    }
+    const meanings = Array.isArray(entry.meanings) ? entry.meanings : [];
+    const pos = meanings[0] && meanings[0].partOfSpeech ? meanings[0].partOfSpeech : "";
+    const definitions = [];
+    const examples = [];
+    const synonyms = new Set();
+    const antonyms = new Set();
+    for (const m of meanings) {
+      if (Array.isArray(m.synonyms)) m.synonyms.forEach((s) => s && synonyms.add(s));
+      if (Array.isArray(m.antonyms)) m.antonyms.forEach((a) => a && antonyms.add(a));
+      if (Array.isArray(m.definitions)) {
+        for (const d of m.definitions) {
+          if (d.definition && definitions.length < 3) definitions.push(d.definition);
+          if (d.example && examples.length < 3) examples.push(d.example);
+          if (Array.isArray(d.synonyms)) d.synonyms.forEach((s) => s && synonyms.add(s));
+          if (Array.isArray(d.antonyms)) d.antonyms.forEach((a) => a && antonyms.add(a));
+        }
+      }
+    }
+    return {
+      word: entry.word || word,
+      tr: "",
+      pos,
+      ipa,
+      audio,
+      definitions,
+      examples,
+      synonyms: [...synonyms].slice(0, 6),
+      antonyms: [...antonyms].slice(0, 6),
+      source: "external"
+    };
+  };
+
+  const renderExternalResult = (entry) => {
+    filteredWords = [entry];
+    shownCount = 1;
+    $("#wordGrid").innerHTML = "";
+    $("#wordGrid").append(createWordCard(entry, 0));
+    $("#wordGrid").classList.remove("hidden");
+    $("#emptyState").classList.add("hidden");
+    $("#loadMoreBtn").classList.add("hidden");
+    $("#resultsCount").textContent = "Dış sözlükte 1 sonuç bulundu";
+  };
+
+  const lookupExternalWord = async (rawQuery) => {
+    const word = (rawQuery || "").trim();
+    if (!word) return;
+    const key = word.toLowerCase();
+
+    if (externalCache[key]) {
+      renderExternalResult(externalCache[key]);
+      return;
+    }
+
+    if (externalAbort) externalAbort.abort();
+    externalAbort = new AbortController();
+
+    const extBtn = $("#externalLookupBtn");
+    extBtn.disabled = true;
+    extBtn.textContent = "Aranıyor...";
+    $("#emptyTitle").textContent = `"${word}" ücretsiz sözlükte aranıyor...`;
+
+    try {
+      let entry = null;
+      // 1. Prefer Vercel /api/lookup (merges dictionaryapi.dev + Turkish translation)
+      try {
+        const res = await fetch(`/api/lookup?word=${encodeURIComponent(word)}`, {
+          signal: externalAbort.signal
+        });
+        if (res.ok) {
+          entry = await res.json();
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+
+      // 2. Fallback: direct browser lookup on free dictionaryapi.dev
+      if (!entry) {
+        entry = await fetchDirectFreeDictionary(word, externalAbort.signal);
+      }
+
+      if (!entry) {
+        $("#emptyTitle").textContent = `"${word}" bulunamadı`;
+        $("#emptyDesc").textContent = "Hem Oxford 5000 listesinde hem de ücretsiz sözlükte eşleşme bulunamadı.";
+        extBtn.classList.add("hidden");
+        return;
+      }
+
+      externalCache[key] = entry;
+      saveJson(EXTERNAL_CACHE_STORAGE, externalCache);
+      renderExternalResult(entry);
+    } catch (err) {
+      if (err.name === "AbortError") return;
+      $("#emptyTitle").textContent = "Dış sözlüğe bağlanılamadı";
+      $("#emptyDesc").textContent = "Bağlantını kontrol edip tekrar deneyebilirsin.";
+    } finally {
+      extBtn.disabled = false;
+      extBtn.innerHTML = "Ücretsiz sözlükte ara <span>→</span>";
+    }
+  };
+
   const renderChipList = (container, items, isAnt = false) => {
     container.innerHTML = "";
     items.forEach((txt) => {
@@ -373,13 +568,20 @@
     $("#detailIpa").textContent = item.ipa || "";
     $("#detailBadges").innerHTML = "";
     $("#detailBadges").append(makeBadges(item));
-    $("#detailTr").textContent = item.tr || "—";
+    $("#detailTr").textContent = item.tr || "Türkçe çeviri mevcut değil";
 
     const key = item.word.toLowerCase();
     const isFav = favorites.has(key);
     const favBtn = $("#detailFavBtn");
     favBtn.textContent = isFav ? "★" : "☆";
     favBtn.classList.toggle("is-fav", isFav);
+
+    // English definitions (for external dictionary entries)
+    const defs = item.definitions || [];
+    $("#detailDefsWrap").classList.toggle("hidden", defs.length === 0);
+    const defsBox = $("#detailDefs");
+    defsBox.innerHTML = "";
+    defs.forEach((def) => defsBox.append(el("div", def, "example-item")));
 
     // Examples
     const examples = item.examples || [];
@@ -467,8 +669,13 @@
       if (e.key === "Enter") {
         e.preventDefault();
         runSearchNow();
+        if (allWords.length && filteredWords.length === 0 && state.query.trim() && state.level !== "fav") {
+          lookupExternalWord(state.query);
+        }
       }
     });
+
+    $("#externalLookupBtn").onclick = () => lookupExternalWord(state.query);
 
     clearBtn.onclick = () => {
       searchInput.value = "";
@@ -526,7 +733,7 @@
       if (e.target === $("#detailModal")) closeDetail();
     };
     $("#detailSpeakBtn").onclick = () => {
-      if (currentDetailWord) speakWord(currentDetailWord.word);
+      if (currentDetailWord) speakWord(currentDetailWord.word, currentDetailWord.audio || "");
     };
     $("#detailFavBtn").onclick = () => {
       if (!currentDetailWord) return;
